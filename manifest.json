@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Challenge 101",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Challenge 101",
+  "start_url": "/",
+  "theme_color": "#101827",
+  "description": "تحدي الوصول الي101 سوال"
+}
