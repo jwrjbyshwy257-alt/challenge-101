@@ -73,4 +73,5 @@ $("statsBack").addEventListener("click",()=>{refreshHome();show("home");});$("is
 $("sendIssue").addEventListener("click",()=>{let title=$("issueTitle").value.trim(),body=$("issueBody").value.trim();if(!title||!body){$("issueFeedback").textContent="من فضلك اكتب العنوان والتفاصيل.";return;}let ticket="101-"+Date.now().toString().slice(-7);data.issues.unshift({ticket,type:$("issueType").value,title,body,date:new Date().toLocaleString("ar-EG")});saveData();$("issueTitle").value="";$("issueBody").value="";$("issueFeedback").textContent="تم حفظ رسالتك. رقم المتابعة: "+ticket;renderIssues();});
 function renderIssues(){let n=data.issues.length;$("myIssues").textContent=n?"عدد الرسائل المحفوظة على هذا الجهاز: "+n:"لا توجد رسائل محفوظة حتى الآن.";}
 refreshHome();
-</script></body></html>
+</script>
+<div style="text-align:center;color:#9ca3af;font-size:12px;padding:12px 0;direction:ltr;">Developed by Eng. Bishoy George &copy; 2026</div></body></html>
