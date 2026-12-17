@@ -8,7 +8,7 @@
   "short_name": "Challenge 101",
   "start_url": "/challenge-101/",
   "theme_color": "#101827",
-  "description": "تحدي الوصول الي 101 سوال ",
+  "description": "Challenge 101 Quiz Game",
   "icons": [
      {
        "src": "android/launchericon-192x192.png",
