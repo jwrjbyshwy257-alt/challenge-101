@@ -19,7 +19,30 @@ button{font:inherit;cursor:pointer;border:0;border-radius:13px;padding:13px 16px
 </style><link rel="manifest" href="manifest.json"></head>
 <body>
 <div class="decor" aria-hidden="true"><span>📄</span><span>✏️</span><span>🧠</span><span>💡</span><span>❓</span></div>
-<main class="app"><header><div class="logo">101 CHALLENGE</div><div class="tagline">تحدي الوصول إلى 101 🏆</div></header>
+<main class="app"><header><div class="logo">101 CHALLENGE</div><div class="tagline">تحدي الوصول إلى 101 🏆</div><style>
+@keyframes goldGlow {
+  0%, 100% {
+    text-shadow: 0 0 6px #FFD700, 0 0 14px #FFA500, 0 0 24px #FF8C00;
+  }
+  50% {
+    text-shadow: 0 0 12px #FFF8DC, 0 0 24px #FFD700, 0 0 38px #FFA500;
+  }
+}
+</style>
+
+<div style="
+  color: #FFF3B0;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.6px;
+  margin-top: 8px;
+  margin-bottom: 14px;
+  text-align: center;
+  animation: goldGlow 2.5s infinite ease-in-out;
+">
+  Developed by Eng. Bishoy George © 2026
+</div>
+</header>
 <section id="home" class="panel"><h2>هل أنت مستعد للتحدي؟</h2><p style="text-align:center">جاوب على 101 سؤال متدرج من السهل إلى الصعب. كل إجابة صحيحة بنقطة، والخطأ يخسّرك قلبًا.</p>
 <div class="stats"><div class="stat"><span>أفضل نتيجة</span><b id="bestHome">0</b></div><div class="stat"><span>مرات الوصول إلى 101</span><b id="winsHome">0</b></div><div class="stat"><span>الجولات المكتملة</span><b id="roundsHome">0</b></div></div>
 <ul class="list"><li>تبدأ بثلاثة قلوب ❤️❤️❤️.</li><li>مساعدة حذف إجابتين مرة واحدة في الجولة.</li><li>مساعدة اسأل صديقك مرة واحدة في الجولة.</li><li>تُحفظ نتائجك على نفس الجهاز.</li></ul>
@@ -73,5 +96,4 @@ $("statsBack").addEventListener("click",()=>{refreshHome();show("home");});$("is
 $("sendIssue").addEventListener("click",()=>{let title=$("issueTitle").value.trim(),body=$("issueBody").value.trim();if(!title||!body){$("issueFeedback").textContent="من فضلك اكتب العنوان والتفاصيل.";return;}let ticket="101-"+Date.now().toString().slice(-7);data.issues.unshift({ticket,type:$("issueType").value,title,body,date:new Date().toLocaleString("ar-EG")});saveData();$("issueTitle").value="";$("issueBody").value="";$("issueFeedback").textContent="تم حفظ رسالتك. رقم المتابعة: "+ticket;renderIssues();});
 function renderIssues(){let n=data.issues.length;$("myIssues").textContent=n?"عدد الرسائل المحفوظة على هذا الجهاز: "+n:"لا توجد رسائل محفوظة حتى الآن.";}
 refreshHome();
-</script>
-<div style="text-align:center;color:#9ca3af;font-size:12px;padding:12px 0;direction:ltr;">Developed by Eng. Bishoy George &copy; 2026</div></body></html>
+</script></div></body></html>
