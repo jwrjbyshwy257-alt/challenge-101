@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jwrjbyshwy257-alt.github.io/challenge-101/sitemap.xml
