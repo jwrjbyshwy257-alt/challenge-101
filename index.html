@@ -96,4 +96,203 @@ $("statsBack").addEventListener("click",()=>{refreshHome();show("home");});$("is
 $("sendIssue").addEventListener("click",()=>{let title=$("issueTitle").value.trim(),body=$("issueBody").value.trim();if(!title||!body){$("issueFeedback").textContent="من فضلك اكتب العنوان والتفاصيل.";return;}let ticket="101-"+Date.now().toString().slice(-7);data.issues.unshift({ticket,type:$("issueType").value,title,body,date:new Date().toLocaleString("ar-EG")});saveData();$("issueTitle").value="";$("issueBody").value="";$("issueFeedback").textContent="تم حفظ رسالتك. رقم المتابعة: "+ticket;renderIssues();});
 function renderIssues(){let n=data.issues.length;$("myIssues").textContent=n?"عدد الرسائل المحفوظة على هذا الجهاز: "+n:"لا توجد رسائل محفوظة حتى الآن.";}
 refreshHome();
-</script></div></body></html>
+</script> نظام تسجيل الدخول ولوحة تحكم الأدمن الخاص بلعبة Challenge-101 -->
+<style>
+  #auth-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.98); z-index: 999999;
+    display: flex; justify-content: center; align-items: center;
+    font-family: sans-serif; direction: rtl; color: white;
+  }
+  .auth-box {
+    background: #1e293b; padding: 25px; border-radius: 12px;
+    width: 90%; max-width: 350px; text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #334155;
+  }
+  .auth-box input {
+    width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px;
+    border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box;
+  }
+  .auth-box button {
+    width: 100%; padding: 10px; margin-top: 10px; border: none;
+    border-radius: 6px; background: #2563eb; color: white;
+    font-weight: bold; cursor: pointer; font-size: 16px;
+  }
+  .auth-box button.secondary { background: #475569; font-size: 14px; }
+  #top-controls {
+    position: fixed; top: 10px; right: 10px; z-index: 99998;
+    display: none; gap: 8px; font-family: sans-serif; direction: rtl;
+  }
+  .mini-btn {
+    padding: 6px 12px; border: none; border-radius: 6px;
+    font-size: 12px; font-weight: bold; cursor: pointer; color: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  #admin-panel {
+    display: none; position: fixed; top: 50px; right: 10px;
+    width: 300px; max-height: 75vh; overflow-y: auto;
+    background: #1e293b; color: white; border: 1px solid #475569;
+    border-radius: 10px; padding: 15px; z-index: 99999;
+    font-family: sans-serif; direction: rtl; text-align: right;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  }
+  .stat-card {
+    background: #0f172a; padding: 8px 12px; border-radius: 6px;
+    margin-bottom: 8px; display: flex; justify-content: space-between;
+  }
+</style>
+
+<!-- شاشة تسجيل الدخول الإجبارية -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <h2 style="margin-top:0;">تسجيل الدخول للعبة</h2>
+    <p style="font-size:13px; color:#94a3b8;">سجل دخولك عشان تبدأ اللعب</p>
+    <input type="text" id="player-name" placeholder="اسمك في اللعبة (للحساب الجديد)">
+    <input type="email" id="player-email" placeholder="البريد الإلكتروني">
+    <input type="password" id="player-pass" placeholder="كلمة المرور (6 أحرف أو أكثر)">
+    <p id="auth-error" style="color:#f87171; font-size:13px; margin:5px 0;"></p>
+    <button onclick="loginUser()">دخول</button>
+    <button class="secondary" onclick="registerUser()">إنشاء حساب جديد</button>
+  </div>
+</div>
+
+<!-- الأزرار العلوية (خروج + زرار الأدمن السري) -->
+<div id="top-controls">
+  <button id="admin-btn" class="mini-btn" style="background:#eab308; color:black; display:none;" onclick="toggleAdminPanel()">👑 الإحصائيات</button>
+  <button class="mini-btn" style="background:#ef4444;" onclick="logoutUser()">خروج</button>
+</div>
+
+<!-- لوحة الإحصائيات السرية للأدمن -->
+<div id="admin-panel">
+  <h3 style="margin:0 0 10px 0; font-size:16px; border-bottom:1px solid #334155; padding-bottom:6px;">لوحة متابعة اللاعبين</h3>
+  <div class="stat-card"><span>🟢 فاتحين دلوقتي:</span> <strong id="count-online">0</strong></div>
+  <div class="stat-card"><span>👥 إجمالي المسجلين:</span> <strong id="count-total">0</strong></div>
+  <div class="stat-card"><span>🚪 لغوا تسجيل الدخول:</span> <strong id="count-logout">0</strong></div>
+  <h4 style="margin:12px 0 6px 0; font-size:14px; color:#38bdf8;">المتواجدون حالياً:</h4>
+  <ul id="online-list" style="padding-right:18px; margin:0; font-size:13px; color:#e2e8f0;"></ul>
+  <h4 style="margin:12px 0 6px 0; font-size:14px; color:#94a3b8;">كل المسجلين:</h4>
+  <ul id="all-users-list" style="padding-right:18px; margin:0; font-size:12px; color:#cbd5e1;"></ul>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getDatabase, ref, set, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+  const ADMIN_EMAIL = "jwrjbyshwy257@gmail.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDLODO6NfsW8gPuKH7KhoL133hNBBM_faU",
+    authDomain: "challenge-101-a8d09.firebaseapp.com",
+    databaseURL: "https://challenge-101-a8d09-default-rtdb.firebaseio.com",
+    projectId: "challenge-101-a8d09",
+    storageBucket: "challenge-101-a8d09.firebasestorage.app",
+    messagingSenderId: "474135142875",
+    appId: "1:474135142875:web:7a11df10a9adfe71a8c7fe"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  window.loginUser = async () => {
+    const email = document.getElementById('player-email').value.trim();
+    const pass = document.getElementById('player-pass').value;
+    const err = document.getElementById('auth-error');
+    err.innerText = "";
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (e) {
+      err.innerText = "خطأ في الإيميل أو كلمة المرور";
+    }
+  };
+
+  window.registerUser = async () => {
+    const name = document.getElementById('player-name').value.trim() || "لاعب";
+    const email = document.getElementById('player-email').value.trim();
+    const pass = document.getElementById('player-pass').value;
+    const err = document.getElementById('auth-error');
+    err.innerText = "";
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      await set(ref(db, 'users/' + cred.user.uid), {
+        name: name,
+        email: email,
+        joinedAt: new Date().toLocaleString()
+      });
+    } catch (e) {
+      err.innerText = "تأكد من كتابة إيميل صحيح وباسورد 6 حروف على الأقل";
+    }
+  };
+
+  window.logoutUser = async () => {
+    const user = auth.currentUser;
+    if (user) {
+      await set(ref(db, 'online/' + user.uid), null);
+      await runTransaction(ref(db, 'stats/logoutCount'), (current) => (current || 0) + 1);
+      await signOut(auth);
+    }
+  };
+
+  window.toggleAdminPanel = () => {
+    const panel = document.getElementById('admin-panel');
+    panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    const overlay = document.getElementById('auth-overlay');
+    const controls = document.getElementById('top-controls');
+    const adminBtn = document.getElementById('admin-btn');
+
+    if (user) {
+      overlay.style.display = 'none';
+      controls.style.display = 'flex';
+
+      const playerName = user.displayName || user.email.split('@')[0];
+
+      set(ref(db, 'users/' + user.uid), {
+        name: playerName,
+        email: user.email
+      });
+
+      const onlineRef = ref(db, 'online/' + user.uid);
+      set(onlineRef, { name: playerName, email: user.email });
+      onDisconnect(onlineRef).remove();
+
+      if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        adminBtn.style.display = 'inline-block';
+        loadAdminStats();
+      } else {
+        adminBtn.style.display = 'none';
+        document.getElementById('admin-panel').style.display = 'none';
+      }
+    } else {
+      overlay.style.display = 'flex';
+      controls.style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'none';
+    }
+  });
+
+  function loadAdminStats() {
+    onValue(ref(db, 'online'), (snap) => {
+      const data = snap.val() || {};
+      const list = Object.values(data);
+      document.getElementById('count-online').innerText = list.length;
+      document.getElementById('online-list').innerHTML = list.map(u => `<li>${u.name} (${u.email})</li>`).join('') || "لا يوجد أحد";
+    });
+
+    onValue(ref(db, 'users'), (snap) => {
+      const data = snap.val() || {};
+      const list = Object.values(data);
+      document.getElementById('count-total').innerText = list.length;
+      document.getElementById('all-users-list').innerHTML = list.map(u => `<li>${u.name} - ${u.email}</li>`).join('');
+    });
+
+    onValue(ref(db, 'stats/logoutCount'), (snap) => {
+      document.getElementById('count-logout').innerText = snap.val() || 0;
+    });
+  }
+</script>
+<!-- نهاية الكود -->
+</div></body></html>
