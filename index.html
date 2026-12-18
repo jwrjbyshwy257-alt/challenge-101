@@ -96,7 +96,7 @@ $("statsBack").addEventListener("click",()=>{refreshHome();show("home");});$("is
 $("sendIssue").addEventListener("click",()=>{let title=$("issueTitle").value.trim(),body=$("issueBody").value.trim();if(!title||!body){$("issueFeedback").textContent="من فضلك اكتب العنوان والتفاصيل.";return;}let ticket="101-"+Date.now().toString().slice(-7);data.issues.unshift({ticket,type:$("issueType").value,title,body,date:new Date().toLocaleString("ar-EG")});saveData();$("issueTitle").value="";$("issueBody").value="";$("issueFeedback").textContent="تم حفظ رسالتك. رقم المتابعة: "+ticket;renderIssues();});
 function renderIssues(){let n=data.issues.length;$("myIssues").textContent=n?"عدد الرسائل المحفوظة على هذا الجهاز: "+n:"لا توجد رسائل محفوظة حتى الآن.";}
 refreshHome();
-</script> نظام تسجيل الدخول ولوحة تحكم الأدمن الخاص بلعبة Challenge-101 -->
+</script> 
 <style>
   #auth-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -112,13 +112,18 @@ refreshHome();
   .auth-box input {
     width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px;
     border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box;
+    text-align: right;
   }
-  .auth-box button {
+  #btn-login-submit {
     width: 100%; padding: 10px; margin-top: 10px; border: none;
-    border-radius: 6px; background: #2563eb; color: white;
+    border-radius: 6px; background: #2563eb !important; color: #ffffff !important;
     font-weight: bold; cursor: pointer; font-size: 16px;
   }
-  .auth-box button.secondary { background: #475569; font-size: 14px; }
+  #btn-register-submit {
+    width: 100%; padding: 10px; margin-top: 10px; border: none;
+    border-radius: 6px; background: #475569 !important; color: #ffffff !important;
+    font-weight: bold; cursor: pointer; font-size: 14px;
+  }
   #top-controls {
     position: fixed; top: 10px; right: 10px; z-index: 99998;
     display: none; gap: 8px; font-family: sans-serif; direction: rtl;
@@ -148,18 +153,18 @@ refreshHome();
     <h2 style="margin-top:0;">تسجيل الدخول للعبة</h2>
     <p style="font-size:13px; color:#94a3b8;">سجل دخولك عشان تبدأ اللعب</p>
     <input type="text" id="player-name" placeholder="اسمك في اللعبة (للحساب الجديد)">
-    <input type="email" id="player-email" placeholder="البريد الإلكتروني">
-    <input type="password" id="player-pass" placeholder="كلمة المرور (6 أحرف أو أكثر)">
-    <p id="auth-error" style="color:#f87171; font-size:13px; margin:5px 0;"></p>
-    <button onclick="loginUser()">دخول</button>
-    <button class="secondary" onclick="registerUser()">إنشاء حساب جديد</button>
+    <input type="email" id="player-email" placeholder="البريد الإلكتروني" dir="ltr">
+    <input type="password" id="player-pass" placeholder="كلمة المرور (6 أحرف أو أكثر)" dir="ltr">
+    <p id="auth-error" style="color:#f87171; font-size:13px; margin:8px 0; direction:ltr;"></p>
+    <button id="btn-login-submit" onclick="loginUser()">دخول</button>
+    <button id="btn-register-submit" onclick="registerUser()">إنشاء حساب جديد</button>
   </div>
 </div>
 
 <!-- الأزرار العلوية (خروج + زرار الأدمن السري) -->
 <div id="top-controls">
-  <button id="admin-btn" class="mini-btn" style="background:#eab308; color:black; display:none;" onclick="toggleAdminPanel()">👑 الإحصائيات</button>
-  <button class="mini-btn" style="background:#ef4444;" onclick="logoutUser()">خروج</button>
+  <button id="admin-btn" class="mini-btn" style="background:#eab308 !important; color:black !important; display:none;" onclick="toggleAdminPanel()">👑 الإحصائيات</button>
+  <button class="mini-btn" style="background:#ef4444 !important; color:white !important;" onclick="logoutUser()">خروج</button>
 </div>
 
 <!-- لوحة الإحصائيات السرية للأدمن -->
@@ -175,9 +180,9 @@ refreshHome();
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import { getDatabase, ref, set, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getDatabase, ref, set, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
   const ADMIN_EMAIL = "jwrjbyshwy257@gmail.com";
 
@@ -196,23 +201,23 @@ refreshHome();
   const db = getDatabase(app);
 
   window.loginUser = async () => {
-    const email = document.getElementById('player-email').value.trim();
+    const email = document.getElementById('player-email').value.replace(/\s+/g, '');
     const pass = document.getElementById('player-pass').value;
     const err = document.getElementById('auth-error');
-    err.innerText = "";
+    err.innerText = "جاري الدخول...";
     try {
       await signInWithEmailAndPassword(auth, email, pass);
     } catch (e) {
-      err.innerText = "خطأ في الإيميل أو كلمة المرور";
+      err.innerText = "خطأ: " + e.code;
     }
   };
 
   window.registerUser = async () => {
     const name = document.getElementById('player-name').value.trim() || "لاعب";
-    const email = document.getElementById('player-email').value.trim();
+    const email = document.getElementById('player-email').value.replace(/\s+/g, '');
     const pass = document.getElementById('player-pass').value;
     const err = document.getElementById('auth-error');
-    err.innerText = "";
+    err.innerText = "جاري إنشاء الحساب...";
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       await updateProfile(cred.user, { displayName: name });
@@ -222,7 +227,7 @@ refreshHome();
         joinedAt: new Date().toLocaleString()
       });
     } catch (e) {
-      err.innerText = "تأكد من كتابة إيميل صحيح وباسورد 6 حروف على الأقل";
+      err.innerText = "خطأ: " + e.code;
     }
   };
 
@@ -295,4 +300,5 @@ refreshHome();
   }
 </script>
 <!-- نهاية الكود -->
+ 
 </div></body></html>
